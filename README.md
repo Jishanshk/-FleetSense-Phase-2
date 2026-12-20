@@ -1,56 +1,280 @@
-# FleetSense – MetroCab Analytics (2025)
+# FleetSense – Phase 2: Forecasting Models and Prediction Service
 
-A beginner-friendly Phase 1 data analytics project using the official NYC TLC **Yellow Taxi** monthly Parquet files for January–December 2025.
+**Client:** Kestrelwing Shuttle Co.  
+**Project:** FleetSense – Forecasting Models and Prediction Service  
+**Technology:** Python, DuckDB, Pandas, Scikit-learn, LightGBM, MLflow, Streamlit  
+**Data:** NYC TLC Yellow Taxi Trip Records (2025)
 
-## What this project does
-1. Downloads the 12 monthly 2025 Yellow Taxi Parquet files and taxi-zone lookup CSV.
-2. Combines the files with DuckDB, allowing minor monthly schema differences.
-3. Removes exact duplicate-like records using a repeatable trip key.
-4. Runs basic quality checks and writes failing rows to `quarantine` with reason codes.
-5. Creates `trips`, `zones`, `calendar`, and `hourly_demand` warehouse tables.
-6. Provides a Streamlit dashboard with date and zone filters, hourly demand, monthly trend and CR-1 revenue comparison.
+---
 
-## Beginner setup (Windows PowerShell)
+## 1. Project Overview
+
+FleetSense Phase 2 is an hourly demand forecasting project designed to help Kestrelwing Shuttle Co. understand and predict passenger pickup demand across different service zones.
+
+The project uses historical NYC Yellow Taxi trip records to build forecasting features, train machine learning models, compare their performance against a seasonal-naive baseline, and track experiments using MLflow.
+
+The main objective is to produce reliable demand forecasts that can support operational planning and resource allocation.
+
+## 2. Business Objectives
+
+- Forecast hourly pickup demand across service zones.
+- Identify demand patterns by zone, weekday, weekend, and hour.
+- Compare machine learning models against a seasonal-naive baseline.
+- Evaluate model performance using rolling-origin backtesting.
+- Track experiments, parameters, metrics, and model artifacts.
+- Build a foundation for a prediction API and operational forecasting dashboard.
+
+## 3. Dataset
+
+The project uses the official NYC TLC Yellow Taxi Trip Records for January–December 2025.
+
+**Data source:**  
+https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+
+### Processed dataset summary
+
+| Metric | Value |
+|---|---:|
+| Historical trips | 44,186,070 |
+| Hourly zone records | 2,295,120 |
+| Service zones with records | 262 |
+| Historical period | Jan–Dec 2025 |
+| Zero-demand records | 922,836 |
+
+The original trip records are processed using DuckDB and converted into structured hourly demand datasets.
+
+## 4. Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Main programming language |
+| DuckDB | Data processing and analytical warehouse |
+| Pandas | Data manipulation |
+| Scikit-learn | Random Forest modelling |
+| LightGBM | Gradient boosting model |
+| MLflow | Experiment tracking and model artifacts |
+| Streamlit | Forecasting dashboard |
+| Pytest | Automated testing |
+| Git and GitHub | Version control |
+
+## 5. Project Architecture
+
+```text
+FleetSense Phase 2
+│
+├── data/
+│   ├── reference/
+│   ├── processed/       # Generated datasets
+│   └── warehouse/       # DuckDB database
+│
+├── pipeline/
+│   ├── ingest.py
+│   ├── build.py
+│   └── validate.py
+│
+├── features/
+│   ├── build_dataset.py
+│   └── build_features.py
+│
+├── models/
+│   ├── train_models.py
+│   ├── train_models_v2.py
+│   └── train_models_v2_mlflow.py
+│
+├── evaluation/
+│   ├── seasonal_naive.py
+│   ├── segment_evaluation_v2.py
+│   └── model evaluation reports
+│
+├── metrics/
+├── sql/
+├── dashboard/
+├── tests/
+├── docs/
+│
+├── requirements.txt
+├── Makefile
+└── README.md
+```
+
+## 6. Data Processing and Feature Engineering
+
+The hourly demand dataset is aggregated by:
+
+- Pickup date
+- Pickup hour
+- Pickup zone
+
+Duplicate date-hour-zone groups are aggregated instead of being incorrectly removed.
+
+Missing hourly zone combinations are filled with zero demand.
+
+### Engineered features
+
+- Previous-week demand: `lag_168h`
+- Two-week previous demand: `lag_336h`
+- Three-week previous demand: `lag_504h`
+- Hour of day
+- Day of week
+- Month
+- Weekend indicator
+- Public holiday indicator
+- Floating holiday indicator
+- Pickup zone
+
+Lag features and calendar information are used to capture historical demand patterns and seasonality.
+
+## 7. Forecasting Models
+
+The project evaluates the following forecasting approaches:
+
+### Seasonal Naive Baseline
+
+Uses demand from the same hour in the previous week as the forecast.
+
+### Random Forest
+
+A tree-based ensemble model trained to predict the difference between actual demand and the previous-week demand baseline.
+
+### LightGBM
+
+A gradient boosting model trained using the same residual forecasting approach.
+
+Both machine learning models are evaluated against the seasonal-naive baseline.
+
+## 8. Model Evaluation and Backtesting
+
+Rolling-origin backtesting is performed across three evaluation folds.
+
+| Fold | Evaluation period |
+|---|---|
+| Fold 1 | Dec 1–7, 2025 |
+| Fold 2 | Dec 8–14, 2025 |
+| Fold 3 | Dec 15–21, 2025 |
+
+Evaluation metrics include:
+
+- Mean Absolute Error (MAE)
+- Root Mean Squared Error (RMSE)
+- Weighted Absolute Percentage Error (WAPE)
+
+### Latest MLflow experiment results
+
+Experiment: `FleetSense_Phase2_MultiLag_Forecasting`
+
+| Model | Average WAPE |
+|---|---:|
+| Seasonal Naive | 28.23% |
+| Random Forest | 24.38% |
+| LightGBM | 24.33% |
+
+These are averages across the three evaluation folds from the latest tracked experiment.
+
+**Important finding:** The machine learning models improve average WAPE over the baseline, but they do not outperform the baseline in every fold. Model selection must consider performance across individual folds and business segments.
+
+## 9. MLflow Experiment Tracking
+
+MLflow is used to track:
+
+- Model family
+- Training parameters
+- Evaluation fold
+- Training sample size
+- Feature count
+- Forecast horizon
+- Dataset version and SHA-256 checksum
+- Evaluation metrics
+- Trained model artifacts
+
+Experiment name:
+
+`FleetSense_Phase2_MultiLag_Forecasting`
+
+The trained Random Forest and LightGBM model artifacts are logged in MLflow.
+
+## 10. Current Implementation Status
+
+### Completed
+
+- [x] Historical data processing
+- [x] Hourly demand aggregation
+- [x] Missing hourly zone combinations
+- [x] Multi-lag feature engineering
+- [x] Seasonal-naive baseline
+- [x] Random Forest model
+- [x] LightGBM model
+- [x] Three-fold rolling-origin evaluation
+- [x] Segment-level evaluation
+- [x] MLflow experiment tracking
+- [x] Model artifact logging
+- [x] Dataset checksum tracking
+- [x] GitHub version control
+
+### Planned / In Progress
+
+- [ ] Flight-arrival schedule integration
+- [ ] Scheduled-flight demand feature for airport zones
+- [ ] Four-hour shift forecasting
+- [ ] Prediction intervals and coverage evaluation
+- [ ] FastAPI prediction service
+- [ ] Seven-day hourly forecast endpoint
+- [ ] Model card
+- [ ] Final deployment and performance testing
+
+## 11. Local Setup
+
+### Prerequisites
+
+- Python 3.11 recommended
+- Git
+- Windows PowerShell or a compatible terminal
+
+### Clone the repository
+
+```bash
+git clone https://github.com/Jishanshk/-FleetSense-Phase-2.git
+cd -FleetSense-Phase-2
+```
+
+### Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+### Activate the environment (Windows PowerShell)
 
 ```powershell
-py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
+```
+
+### Install dependencies
+
+```bash
 python -m pip install -r requirements.txt
-python -m pipeline.ingest
-python -m pipeline.build
-python -m pipeline.validate
+```
+
+### Run automated tests
+
+```bash
+python -m pytest tests/ -v
+```
+
+### Run the dashboard
+
+```bash
 streamlit run dashboard/app.py
 ```
 
-Or use `make all` on a system with Make installed. Run `make dashboard` to start the dashboard.
+Note: The processed datasets, DuckDB warehouse, trained model files, and MLflow database are generated locally and are not committed to GitHub.
 
-## Data source
+## 12. Repository
 
-Official TLC page: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+GitHub:  
+https://github.com/Jishanshk/-FleetSense-Phase-2
 
-The source page lists 2025 Yellow Taxi Parquet files from January through December and the taxi-zone lookup. TLC notes that trip records are supplied by technology providers and may not be fully accurate. The 2025 datasets include a `cbd_congestion_fee` field.
+---
 
-## Important definitions
-- Trips: count of valid trips.
-- Revenue including charges: sum of `total_amount`.
-- Base fare: sum of `fare_amount`.
-- Average fare: average `fare_amount`.
-- Trip duration: drop-off timestamp minus pickup timestamp, in minutes.
-- Utilisation proxy: trips per zone/hour. This is not true vehicle utilisation because vehicle availability/idle time is not included.
-- CR-1 comparison: `total_amount` versus `fare_amount`, grouped by pickup zone. The difference includes all non-base-fare components captured in total amount; do not label it as tolls alone.
+## 13. Project Goal
 
-## Notes and limitations
-- The data is large. Keep it in Parquet/DuckDB; do not load all 12 months into a pandas DataFrame.
-- The trip key is a practical deduplication key for this beginner project, not a TLC-issued unique trip ID.
-- This starter code uses basic validation rules. Review the quarantined records and document exclusions before publishing results.
-- `total_amount - fare_amount` is a broad difference. For finance reporting, document which itemized components are included and reconcile them against TLC's data dictionary.
-- The dashboard is local until deployed to Streamlit Community Cloud.
-
-## Folder guide
-- `pipeline/`: download, build and validation scripts.
-- `sql/`: warehouse SQL documentation / models.
-- `metrics/`: central metric definitions.
-- `dashboard/`: Streamlit application.
-- `tests/`: starter automated tests.
-- `docs/`: design, findings and runbook templates.
-- `data/`: downloaded data and DuckDB database (never commit these files).
+The overall goal of FleetSense Phase 2 is to develop a reliable and reproducible hourly demand forecasting system that can support better operational planning through historical analytics, machine learning, experiment tracking, and prediction services.
