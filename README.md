@@ -269,7 +269,7 @@ python -m pytest tests/ -v
 ### Run the dashboard
 
 ```bash
-streamlit run dashboard/app.py
+streamlit run dashboard/phase2_app.py
 ```
 
 Note: The processed datasets, DuckDB warehouse, trained model files, and MLflow database are generated locally and are not committed to GitHub.
