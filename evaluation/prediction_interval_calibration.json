@@ -1,0 +1,38 @@
+{
+    "method": "Pooled held-out LightGBM residual quantiles. Actual minus predicted errors; 5th and 95th percentiles.",
+    "nominal_coverage_pct": 90.0,
+    "folds": [
+        {
+            "name": "fold_1",
+            "start": "2025-12-01",
+            "end": "2025-12-07"
+        },
+        {
+            "name": "fold_2",
+            "start": "2025-12-08",
+            "end": "2025-12-14"
+        },
+        {
+            "name": "fold_3",
+            "start": "2025-12-15",
+            "end": "2025-12-21"
+        }
+    ],
+    "hourly": {
+        "level": "hourly",
+        "samples": 132048,
+        "lower_error_q05": -8.50890799709114,
+        "upper_error_q95": 17.942156153007605,
+        "empirical_coverage_pct": 89.99909123954926,
+        "mean_interval_width": 21.312828142152686
+    },
+    "four_hour_shift": {
+        "level": "four_hour_shift",
+        "samples": 33012,
+        "lower_error_q05": -25.77679398183662,
+        "upper_error_q95": 62.43358342205115,
+        "empirical_coverage_pct": 89.99757663879802,
+        "mean_interval_width": 74.1822238741536
+    },
+    "note": "Coverage is measured on the same pooled held-out folds used to estimate the interval quantiles. It is calibration coverage, not independent final validation."
+}

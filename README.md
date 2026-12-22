@@ -196,30 +196,36 @@ The trained Random Forest and LightGBM model artifacts are logged in MLflow.
 
 ### Completed
 
-- [x] Historical data processing
-- [x] Hourly demand aggregation
-- [x] Missing hourly zone combinations
-- [x] Multi-lag feature engineering
+- [x] Historical data processing and hourly demand aggregation
+- [x] Multi-lag and calendar feature engineering
 - [x] Seasonal-naive baseline
-- [x] Random Forest model
-- [x] LightGBM model
+- [x] Random Forest and LightGBM models
+- [x] Statsmodels OLS comparison
 - [x] Three-fold rolling-origin evaluation
 - [x] Segment-level evaluation
-- [x] MLflow experiment tracking
-- [x] Model artifact logging
+- [x] MLflow experiment tracking and model artifacts
 - [x] Dataset checksum tracking
-- [x] GitHub version control
+- [x] FastAPI prediction service
+- [x] Seven-day hourly forecast endpoint
+- [x] Four-hour shift forecasts
+- [x] Nominal 90% prediction interval calibration
+- [x] Streamlit Phase 2 dashboard
+- [x] Automated API, feature and metrics tests (13 passed)
+- [x] Production model metadata
+- [x] Model Card (`docs/model_card.md`)
+- [x] Phase 2 findings report
 
-### Planned / In Progress
+### Pending / In Progress
 
-- [ ] Flight-arrival schedule integration
-- [ ] Scheduled-flight demand feature for airport zones
-- [ ] Four-hour shift forecasting
-- [ ] Prediction intervals and coverage evaluation
-- [ ] FastAPI prediction service
-- [ ] Seven-day hourly forecast endpoint
-- [ ] Model card
-- [ ] Final deployment and performance testing
+- [ ] Obtain actual flight-arrival schedule data
+- [ ] Confirm the two airport zones designated by the client
+- [ ] Integrate scheduled-flight-demand into training and prediction features
+- [ ] Independently validate prediction interval coverage
+- [ ] Complete final deployment and performance testing
+
+**Flight integration note:** The schedule CSV template and feature-generation scaffold exist, but no actual flight records or confirmed airport-zone configuration are currently available. The production model does not yet use this feature.
+
+**Validation note:** Prediction interval coverage is approximately 90% on the calibration folds. Independent validation remains pending.
 
 ## 11. Local Setup
 

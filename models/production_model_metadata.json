@@ -1,0 +1,26 @@
+{
+    "model_name": "LightGBM production",
+    "model_type": "LGBMRegressor",
+    "dataset": "data\\processed\\hourly_features_v2.parquet",
+    "dataset_sha256": "f6778ddd7e856d8ffb1ddd8d83beb730bc7197052bde4b2f2754a752a93bcbfb",
+    "training_rows": 100000,
+    "available_valid_rows": 2163072,
+    "training_start": "2025-01-22",
+    "training_end": "2025-12-31",
+    "features": [
+        "pickup_zone",
+        "lag_168h",
+        "lag_336h",
+        "lag_504h",
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend",
+        "is_holiday",
+        "is_floating_holiday"
+    ],
+    "target": "trip_count - lag_168h",
+    "random_state": 42,
+    "forecast_horizon": "7 days",
+    "historical_data_only": true
+}
